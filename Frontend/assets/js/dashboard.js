@@ -23,8 +23,7 @@ Shell.demarrer(function (contenu, user) {
     if (user.role === 'facturation') {
       var k = d.kpis;
       h = '<div class="page-head"><div><h1>Facturation</h1><p>' + dateLongue(aujourdhui()) + '</p></div><a class="btn" href="' + FRONT + 'facturation/nouvelle.html">+ Nouvelle facture</a></div>' +
-          '<section class="kpis">' + kpi(argent(k.facture_mois), 'Facturé ce mois-ci', 'facturation/factures.html', false, 'brand').replace('<b>', '<b class="long">') + kpi(argent(k.encaisse_mois), 'Encaissé ce mois-ci', 'facturation/factures.html', false, 'ok').replace('<b>', '<b class="long">') +
-          kpi(argent(k.reste_a_payer), 'Reste à payer', 'facturation/a-facturer.html?onglet=payer', false, 'warn').replace('<b>', '<b class="long">') + kpi(k.a_facturer, 'Interventions à facturer', 'facturation/a-facturer.html', true, 'violet') + '</section>' +
+          '<div id="suivi"></div>' +
           '<div class="grid-2"><section class="card t-brand"><header><h2>Dernières factures</h2><a class="link" href="' + FRONT + 'facturation/factures.html">Tout voir</a></header>';
       if (!d.dernieres.length) h += '<p class="empty">Aucune facture pour le moment.</p>';
       else { var cf = ''; for (var f = 0; f < d.dernieres.length; f++) { var fa = d.dernieres[f]; cf += factureCarte({ id: fa.id, numero: fa.numero, benef: fa.prenom + ' ' + fa.nom, statut: fa.statut, total: fa.montant_total, restant: Math.max(0, fa.montant_total - fa.paye), date: fa.date_emission }); } h += '<div class="rail une">' + cf + '</div>'; }
@@ -72,9 +71,11 @@ Shell.demarrer(function (contenu, user) {
            (gestion ? '<a class="link" href="' + FRONT + 'interventions/planning.html">Voir le planning</a>' : '') + '</header>' + agenda(d.aujourdhui, gestion ? 'interventions/fiche.html' : '') + '</section>' +
            '<section class="card t-violet" id="chg"><header><div><h2>Charge des intervenants</h2><p class="soustitre">Cette semaine · <b>' + k.intervenants + '</b> intervenants actifs</p></div>' +
            '<div class="seg" role="group" aria-label="Affichage de la charge"><button type="button" data-m="b" aria-pressed="true">Barres</button><button type="button" data-m="g" aria-pressed="false">Graphique</button></div></header><div id="chg-corps"></div></section></div>';
+      if (user.role === 'direction') h += '<h2 class="sect s-warn">Facturation</h2><div id="suivi"></div>';
       vueEnsemble = true;
     }
     contenu.innerHTML = h;
+    var zs = document.getElementById('suivi'); if (zs && window.SuiviFacturation) SuiviFacturation.monter(zs);
     if (vueEnsemble) { planning(contenu, d); chargeVue(d); }
   });
   var CHEV_G = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';

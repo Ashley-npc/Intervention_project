@@ -828,6 +828,14 @@ body.visio-ouverte { overflow: hidden; }
   .histo { height: 150px; }
 }
 
+/* ---------- Suivi de la facturation (page Factures) ---------- */
+#suivi { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
+.suivi-barre { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.histo.cmp .paire i.a { background: #bfd9e2; } .histo.cmp .paire i.r { background: #1f6f8b; }
+.histo.mois .paire i { width: 40%; } .histo.mois { gap: 3px; }
+.etat { text-align: left; margin-top: 8px; }
+.kpi-i .delta.eq { color: var(--muted); }
+
 /* ---------- Cadre fixe (ordinateur) : la page ne défile pas ; le menu et le contenu défilent chacun de leur côté ---------- */
 @media (min-width: 821px) {
   html, body { height: 100%; }

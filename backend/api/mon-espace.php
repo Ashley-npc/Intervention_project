@@ -1,5 +1,5 @@
 <?php
-// Espace du bénéficiaire (ses propres visites) et du proche aidant (visites des bénéficiaires qui l'ont autorisé). Lecture seule.
+// Espace du bénéficiaire (ses propres visites) et du proche aidant (visites des bénéficiaires qui l'ont autorisé). Lecture seule, sauf la note des visites réalisées (evaluations.php).
 //   GET mon-espace.php  ->  {personnes: [{id, prenom, nom, prochaines[], dernieres[], etat?}]}
 require __DIR__ . '/../includes/db.php';
 require __DIR__ . '/../includes/auth.php';
@@ -27,8 +27,11 @@ if ($user['role'] === 'beneficiaire') {
     }
 }
 
-$colonnes = "i.id_intervention AS id, i.date, i.heure_debut, i.heure_fin, i.type, i.lieu, i.statut, v.prenom AS intervenant_prenom
-             FROM intervention i JOIN intervenant v ON v.id_intervenant = i.id_intervenant";
+// La note des visites (ajout-satisfaction.sql) est facultative : sans ce script, la page marche, sans notation.
+try { db()->query('SELECT id_intervention FROM evaluation LIMIT 1'); $notation = true; } catch (Throwable $e) { $notation = false; }
+$colonnes = "i.id_intervention AS id, i.date, i.heure_debut, i.heure_fin, i.type, i.lieu, i.statut, v.prenom AS intervenant_prenom, " . ($notation ? 'e.note' : 'NULL') . " AS ma_note
+             FROM intervention i JOIN intervenant v ON v.id_intervenant = i.id_intervenant" . ($notation ? "
+             LEFT JOIN evaluation e ON e.id_intervention = i.id_intervention" : '');
 $sortie = [];
 foreach ($cibles as $b) {
     $fiche = ['id' => (int)$b['id_beneficiaire'], 'prenom' => $b['prenom'], 'nom' => $b['nom'], 'lien' => $b['lien'], 'voit_planning' => $b['planning'], 'voit_etat' => $b['etat'], 'voit_medical' => $b['medical'],
@@ -50,6 +53,6 @@ foreach ($cibles as $b) {
     $sortie[] = $fiche;
 }
 function formater(array $l): array {
-    $l['heure_debut'] = substr($l['heure_debut'], 0, 5); $l['heure_fin'] = substr($l['heure_fin'], 0, 5); $l['id'] = (int)$l['id']; return $l;
+    $l['heure_debut'] = substr($l['heure_debut'], 0, 5); $l['heure_fin'] = substr($l['heure_fin'], 0, 5); $l['id'] = (int)$l['id']; $l['ma_note'] = $l['ma_note'] === null ? null : (int)$l['ma_note']; return $l;
 }
-json_out(200, ['ok' => true, 'personnes' => $sortie]);
+json_out(200, ['ok' => true, 'notation' => $notation, 'personnes' => $sortie]);
